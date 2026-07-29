@@ -1,0 +1,59 @@
+{
+  "$schema": "https://www.schemastore.org/package.json",
+  "name": "@relintio/firebase",
+  "version": "1.0.0",
+  "description": "Relintio for Firebase Cloud Functions. Wraps an onRequest handler with the Node agent.",
+  "type": "module",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": {
+    "name": "Relintio",
+    "url": "https://relintio.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Relintio/relintio-firebase-agent.git"
+  },
+  "homepage": "https://relintio.com/docs/firebase",
+  "bugs": {
+    "url": "https://github.com/Relintio/relintio-firebase-agent/issues"
+  },
+  "keywords": [
+    "relintio",
+    "firebase",
+    "cloud-functions",
+    "gcp",
+    "security",
+    "waf",
+    "bot-detection"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@relintio/agent": "^0.11.5"
+  },
+  "peerDependencies": {
+    "firebase-functions": ">=4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "firebase-functions": {
+      "optional": true
+    }
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test --test-timeout=10000 test/function.test.mjs"
+  },
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  }
+}
