@@ -43,7 +43,7 @@ Install it in the `functions/` directory — the package directory that is actua
 
 ## Which engine this is
 
-Not the edge one, despite this integration sitting beside Vercel and Supabase in the docs. The dependency in `package.json` is `@relintio/agent` at `^0.11.5` — the same server engine the Node and Express SDKs run — and **not** `@relintio/edge-core`, which is what `@relintio/vercel` and `@relintio/supabase` are built on.
+Not the edge one, despite this integration sitting beside Vercel and Supabase in the docs. The dependency in `package.json` is `@relintio/agent` at `^0.12.0` — the same server engine the Node and Express SDKs run — and **not** `@relintio/edge-core`, which is what `@relintio/vercel` and `@relintio/supabase` are built on.
 
 That follows from what `onRequest` hands you. Cloud Functions run full Node.js and pass an Express request and response, not the Web-standard `Request`/`Response` an edge isolate deals in. The server engine is also the one that keeps state a stateless isolate cannot: the on-disk ruleset mirror, the reverse-DNS cache, the per-IP token buckets. A warm Cloud Function instance keeps all of it between invocations, which is most of the value of choosing this engine.
 
@@ -96,7 +96,6 @@ Everything else lands on `UltimateProtectorNodeAgent`:
 | `exceptPaths` | none | Path prefixes released without assessment. |
 | `onlyRegex` | none | A regex the path must match to be assessed. |
 | `enforceTlsMinVersion` | `true` | Block TLS below 1.2 — only when the request arrives on a TLS socket. See edge cases. |
-| `rateLimitPerMinute` | `120` | Accepted, stored, and read by nothing. The limiter is a fixed token bucket. |
 | `agentKind` | `firebase` | Not overridable: `createAgent` sets it after spreading your options, so the console can tell a Firebase install from a bare Node one. |
 
 ## A blocked request must answer
@@ -135,7 +134,7 @@ The engine holds the same rule from the other side. `#respondChallenge` is calle
 
 The agent is built lazily, on the first invocation rather than at module load, and kept on the wrapper as `wrapped.agent`. On a cold instance that first request awaits the ruleset fetch. After that `getRules` refreshes in the background once the interval has passed and returns the rules already in memory, so no later request pays for a sync — a difference worth knowing if you are comparing this with agents that fetch on the request path.
 
-Assessment runs roughly in this order: path filters, the honeypot trap, `?up_token` exchange and passport cookie, then the synced policy — SEO safety, global blocklist, TLS fingerprint, geo, CIDR, honeypot headers, scanner signatures, VPN shield, referrer rules, custom WAF rules — and finally additive scoring, which is clamped to 100 and read against fixed thresholds: 40 SLOW (a two-second delay, then release), 60 CHALLENGE, 75 DECOY, 85 BLOCK.
+Assessment runs roughly in this order: path filters, the honeypot trap, `?up_token` exchange and passport cookie, then the synced policy — SEO safety, global blocklist, TLS fingerprint, geo, CIDR, honeypot headers, scanner signatures, VPN shield, referrer rules, custom WAF rules — and finally additive scoring, which is clamped to 100 and read against the ladder the synced policy carries. The four rungs are SLOW (a two-second delay, then release), CHALLENGE, DECOY and BLOCK, and where each sits is set by the licence's sensitivity in the dashboard rather than compiled in. A policy carrying no ladder leaves the scoring layer out; every layer above it still runs.
 
 The ruleset is mirrored to `os.tmpdir()` as `up_rules_<16 hex>.json`, keyed by a SHA-256 of the licence key, with an `.mac` sidecar holding an HMAC of the file under the same key. A mismatch deletes the cache and refetches, so unlike a plain mirror this one is not a policy bypass for anything that can write the temp directory. On Cloud Functions that directory is memory-backed and counts against the instance's allocation.
 

@@ -1,6 +1,6 @@
 import { UltimateProtectorNodeAgent } from '@relintio/agent';
 
-export const INTEGRATION_VERSION = '1.0.0';
+export const INTEGRATION_VERSION = '1.1.3';
 
 const HANDLED = Symbol.for('relintio.firebase.handled');
 
